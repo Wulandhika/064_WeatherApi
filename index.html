@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geolocation & Cuaca</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #c0392b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(192, 57, 43, 0.4);
+            border: 3px solid #e74c3c;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #e74c3c;
+            padding-bottom: 15px;
+        }
+        .header h2 {
+            color: #c0392b;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .header h2 i {
+            color: #e74c3c;
+        }
+        .header p {
+            color: #555;
+            font-size: 14px;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+        .header p span {
+            color: #e74c3c;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #e74c3c;
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+            background: #fff5f5;
+            text-transform: capitalize;
+        }
+        .search-box input:focus {
+            border-color: #c0392b;
+            box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.2);
+            background: white;
+        }
+        .search-box input::placeholder {
+            color: #e74c3c;
+            opacity: 0.6;
+        }
+        .search-box button {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+        }
+        .search-box button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(192, 57, 43, 0.5);
+            background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+        }
+        .result-card {
+            background: #fff5f5;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #f1948a;
+        }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 2px solid #f5cba7;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .result-item .label {
+            color: #922b21;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+        .result-item .label i {
+            color: #e74c3c;
+            width: 22px;
+            font-size: 16px;
+        }
+        .result-item .value {
+            color: #c0392b;
+            font-weight: 700;
+            text-align: right;
+            max-width: 60%;
+            word-break: break-word;
+            font-size: 14px;
+        }
+        .result-item .value .coord {
+            font-family: 'Courier New', monospace;
+            background: #fadbd8;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: inline-block;
+            border: 1px solid #e74c3c;
+        }
+        .weather-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 3px solid #e74c3c;
+        }
+        .weather-title {
+            color: #922b21;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .weather-title i {
+            color: #e74c3c;
+        }
+        .weather-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .weather-item {
+            background: #fce4e4;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #f1948a;
+        }
+        .weather-item .w-label {
+            font-size: 11px;
+            color: #922b21;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .weather-item .w-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #c0392b;
+            margin-top: 3px;
+        }
+        .weather-item .w-value i {
+            font-size: 14px;
+            margin-right: 3px;
+        }
+        @media (max-width: 480px) {
+            .container { padding: 20px; }
+            .search-box { flex-direction: column; }
+            .search-box button { justify-content: center; }
+            .result-item { flex-direction: column; gap: 3px; }
+            .result-item .value { text-align: left; max-width: 100%; }
+            .weather-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2><i class="fas fa-map-pin"></i> Geolocation & Cuaca</h2>
+            <p>WULANDHIKA KURNALIAWATI • <span>20240140064</span></p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="inputKota" placeholder="Masukkan nama kota..." value="Bandung">
+            <button id="cariBtn"><i class="fas fa-search"></i> Cari</button>
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <div id="resultContent">
+                <div class="result-item">
+                    <span class="label"><i class="fas fa-user"></i> Nama</span>
+                    <span class="value" id="namaDisplay">WULANDHIKA KURNALIAWATI</span>
+                </div>
+                <div class="result-item">
+                    <span class="label"><i class="fas fa-id-card"></i> NIM</span>
+                    <span class="value" id="nimDisplay">20240140064</span>
+                </div>
+                <div class="result-item">
+                    <span class="label"><i class="fas fa-city"></i> Lokasi</span>
+                    <span class="value" id="lokasi">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="label"><i class="fas fa-globe"></i> Region</span>
+                    <span class="value" id="region">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="label"><i class="fas fa-flag"></i> Country</span>
+                    <span class="value" id="country">-</span>
+                </div>
+                <div class="result-item">
+                    <span class="label"><i class="fas fa-longitude-alt"></i> Longitude</span>
+                    <span class="value"><span class="coord" id="longitude">-</span></span>
+                </div>
+                <div class="result-item">
+                    <span class="label"><i class="fas fa-latitude"></i> Latitude</span>
+                    <span class="value"><span class="coord" id="latitude">-</span></span>
+                </div>
+            </div>
+
+            <!-- Weather Section -->
+            <div class="weather-section" id="weatherSection">
+                <div class="weather-title"><i class="fas fa-cloud-sun"></i> Informasi Cuaca</div>
+                <div id="weatherContent">
+                    <div class="weather-grid">
+                        <div class="weather-item">
+                            <div class="w-label"><i class="fas fa-thermometer-half"></i> Suhu (°C)</div>
+                            <div class="w-value" id="suhuC">-</div>
+                        </div>
+                        <div class="weather-item">
+                            <div class="w-label"><i class="fas fa-thermometer-three-quarters"></i> Suhu (°F)</div>
+                            <div class="w-value" id="suhuF">-</div>
+                        </div>
+                        <div class="weather-item">
+                            <div class="w-label"><i class="fas fa-tint"></i> Humidity</div>
+                            <div class="w-value" id="humidity">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        const API_KEY = "lJRig9YfBjaBKWn7jnnu";
+
+        function fetchData(kota) {
+            const geocodeUrl = "https://api.maptiler.com/geocoding/" + kota + ".json?key=" + API_KEY;
+
+            $.ajax({
+                url: geocodeUrl,
+                method: "GET",
+                success: function(data) {
+                    console.log("Geocode data:", data);
+                    
+                    const firstResult = data.features ? data.features[0] : null;
+                    
+                    if (firstResult) {
+                        // Ambil data geolocation
+                        const placeName = firstResult.place_name || '-';
+                        const cityName = firstResult.text || '-';
+                        const context = firstResult.context || [];
+                        
+                        // Cari region dan country dari context
+                        let region = '-';
+                        let country = '-';
+                        context.forEach(item => {
+                            if (item.id.includes('region')) {
+                                region = item.text;
+                            }
+                            if (item.id.includes('country')) {
+                                country = item.text;
+                            }
+                        });
+
+                        const coords = firstResult.center;
+                        const longitude = coords ? coords[0] : null;
+                        const latitude = coords ? coords[1] : null;
+
+                        // Tampilkan data
+                        document.getElementById("namaDisplay").innerHTML = "WULANDHIKA KURNALIAWATI";
+                        document.getElementById("nimDisplay").innerHTML = "20240140064";
+                        document.getElementById("lokasi").innerHTML = cityName;
+                        document.getElementById("region").innerHTML = region;
+                        document.getElementById("country").innerHTML = country;
+                        document.getElementById("longitude").innerHTML = longitude !== null ? longitude : '-';
+                        document.getElementById("latitude").innerHTML = latitude !== null ? latitude : '-';
+
+                        // Jika ada koordinat, ambil data cuaca pakai Open-Meteo (GRATIS, NO API KEY)
+                        if (latitude !== null && longitude !== null) {
+                            fetchWeather(latitude, longitude);
+                        } else {
+                            document.getElementById("suhuC").innerHTML = '-';
+                            document.getElementById("suhuF").innerHTML = '-';
+                            document.getElementById("humidity").innerHTML = '-';
+                        }
+                    } else {
+                        // Reset jika tidak ditemukan
+                        document.getElementById("lokasi").innerHTML = 'Tidak ditemukan';
+                        document.getElementById("region").innerHTML = '-';
+                        document.getElementById("country").innerHTML = '-';
+                        document.getElementById("longitude").innerHTML = '-';
+                        document.getElementById("latitude").innerHTML = '-';
+                        document.getElementById("suhuC").innerHTML = '-';
+                        document.getElementById("suhuF").innerHTML = '-';
+                        document.getElementById("humidity").innerHTML = '-';
+                    }
+                },
+                error: function(error) {
+                    console.log(error);
+                    alert("Gagal mengambil data geolokasi. Coba periksa nama kota.");
+                }
+            });
+        }
+
+        function fetchWeather(lat, lon) {
+            // Open-Meteo API - GRATIS, NO API KEY, support CORS
+            const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+
+            $.ajax({
+                url: weatherUrl,
+                method: "GET",
+                success: function(data) {
+                    console.log("Weather data:", data);
+                    
+                    const current = data.current_weather;
+                    
+                    if (current) {
+                        const tempC = current.temperature;
+                        const tempF = (tempC * 9/5) + 32;
+                        
+                        document.getElementById("suhuC").innerHTML = tempC.toFixed(1) + '°C';
+                        document.getElementById("suhuF").innerHTML = tempF.toFixed(1) + '°F';
+                        
+                        // Open-Meteo current_weather tidak kasih humidity, 
+                        // tapi kita bisa ambil dari API lain atau kasih dummy
+                        // Kita pake endpoint tambahan untuk humidity
+                        fetchHumidity(lat, lon);
+                    } else {
+                        document.getElementById("suhuC").innerHTML = 'Gagal';
+                        document.getElementById("suhuF").innerHTML = 'Gagal';
+                        document.getElementById("humidity").innerHTML = 'Gagal';
+                    }
+                },
+                error: function(error) {
+                    console.log("Weather API error:", error);
+                    document.getElementById("suhuC").innerHTML = 'Gagal';
+                    document.getElementById("suhuF").innerHTML = 'Gagal';
+                    document.getElementById("humidity").innerHTML = 'Gagal';
+                }
+            });
+        }
+
+        function fetchHumidity(lat, lon) {
+            // Ambil humidity dari Open-Meteo juga (pakai parameter tambahan)
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=relativehumidity_2m&forecast_days=1`;
+
+            $.ajax({
+                url: url,
+                method: "GET",
+                success: function(data) {
+                    console.log("Humidity data:", data);
+                    
+                    if (data.hourly && data.hourly.relativehumidity_2m && data.hourly.relativehumidity_2m.length > 0) {
+                        // Ambil humidity jam pertama (current)
+                        const humidity = data.hourly.relativehumidity_2m[0];
+                        document.getElementById("humidity").innerHTML = humidity + '%';
+                    } else {
+                        document.getElementById("humidity").innerHTML = 'Tidak tersedia';
+                    }
+                },
+                error: function(error) {
+                    console.log("Humidity API error:", error);
+                    document.getElementById("humidity").innerHTML = 'Gagal';
+                }
+            });
+        }
+
+        // Load default
+        fetchData("Bandung");
+
+        $("#cariBtn").click(function() {
+            const kotaInput = $("#inputKota").val().trim();
+            if (kotaInput === "") {
+                alert("Masukkan nama kota!");
+                return;
+            }
+            fetchData(kotaInput);
+        });
+
+        $("#inputKota").keypress(function(e) {
+            if (e.which === 13) {
+                $("#cariBtn").click();
+            }
+        });
+    </script>
+</body>
+</html>
